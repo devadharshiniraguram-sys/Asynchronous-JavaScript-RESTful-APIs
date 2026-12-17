@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Live Weather Dashboard displaying real-time temperatures, humidity, wind speed, local time, weather conditions, and a 5-day forecast.">
+  <title>SkyPulse — Live Weather Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-weather="clear-day">
+  <!-- Dynamic Ambient Weather Backdrop -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-one"></div>
+    <div class="ambient-orb orb-two"></div>
+    <div class="ambient-orb orb-three"></div>
+    <div class="weather-particles" id="weather-particles"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Navigation & Search Header -->
+    <header class="top-header glass-card">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="17" cy="17" r="7" fill="url(#brandSunGrad)" />
+            <path d="M17 4V7M17 27V30M4 17H7M27 17H30M7.8 7.8L10 10M24 24L26.2 26.2M26.2 7.8L24 10M10 24L7.8 26.2" stroke="#FDE047" stroke-width="2" stroke-linecap="round" />
+            <path d="M15 29.5H28.5C31.5376 29.5 34 27.0376 34 24C34 21.1489 31.8303 18.8056 29.0487 18.5284C28.2571 15.0752 25.1683 12.5 21.48 12.5C17.2161 12.5 13.76 15.9561 13.76 20.22C13.76 20.431 13.7685 20.6401 13.7851 20.8469C11.6305 21.3788 10 23.3216 10 25.63C10 27.7673 11.7327 29.5 13.87 29.5H15Z" fill="url(#brandCloudGrad)" />
+            <defs>
+              <linearGradient id="brandSunGrad" x1="10" y1="10" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FEF08A" />
+                <stop offset="1" stop-color="#F59E0B" />
+              </linearGradient>
+              <linearGradient id="brandCloudGrad" x1="10" y1="12.5" x2="34" y2="29.5" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFFFFF" />
+                <stop offset="1" stop-color="#CBD5E1" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">SkyPulse</h1>
+          <p class="brand-subtitle">Live Weather Dashboard</p>
+        </div>
+      </div>
+
+      <form class="search-form" id="search-form" role="search" novalidate>
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <label for="city-input" class="sr-only">Search city name</label>
+          <input
+            type="search"
+            id="city-input"
+            name="city"
+            placeholder="Search any city (e.g., London, Tokyo, Mumbai)..."
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Enter city name"
+          >
+          <button
+            type="button"
+            id="clear-btn"
+            class="clear-btn"
+            aria-label="Clear search input"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="search-actions">
+          <button type="submit" id="search-btn" class="btn btn-primary">
+            <span>Search</span>
+          </button>
+          <button
+            type="button"
+            id="locate-btn"
+            class="btn btn-secondary"
+            title="Use my current location"
+            aria-label="Use my current location"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+              <circle cx="12" cy="12" r="5"></circle>
+              <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+            </svg>
+            <span class="locate-text">My Location</span>
+          </button>
+        </div>
+      </form>
+    </header>
+
+    <!-- Quick City Shortcuts -->
+    <nav class="quick-cities" aria-label="Popular cities">
+      <span class="quick-label">Quick Cities:</span>
+      <div class="quick-chips" id="quick-chips">
+        <button type="button" class="city-chip" data-city="London">London</button>
+        <button type="button" class="city-chip" data-city="New York">New York</button>
+        <button type="button" class="city-chip" data-city="Tokyo">Tokyo</button>
+        <button type="button" class="city-chip" data-city="Paris">Paris</button>
+        <button type="button" class="city-chip" data-city="Mumbai">Mumbai</button>
+        <button type="button" class="city-chip" data-city="Sydney">Sydney</button>
+      </div>
+    </nav>
+
+    <!-- Friendly Error Banner -->
+    <section id="error-banner" class="error-banner glass-card" role="alert" aria-live="assertive" hidden>
+      <div class="error-content">
+        <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <div>
+          <strong class="error-title">Unable to fetch weather</strong>
+          <p id="error-message" class="error-message"></p>
+        </div>
+      </div>
+      <button type="button" id="dismiss-error" class="btn-icon" aria-label="Dismiss error message">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </section>
+
+    <!-- Loading Overlay / Animation -->
+    <section id="loading-state" class="loading-state glass-card" aria-live="polite" hidden>
+      <div class="spinner" aria-hidden="true">
+        <div class="spinner-ring"></div>
+        <div class="spinner-core"></div>
+      </div>
+      <p id="loading-text" class="loading-text">Fetching live weather data...</p>
+    </section>
+
+    <!-- Main Weather Dashboard -->
+    <main id="weather-content" class="dashboard-main" aria-live="polite">
+      <!-- Current Weather Hero Card -->
+      <section class="hero-card glass-card" aria-label="Current weather conditions">
+        <div class="hero-top">
+          <div class="location-info">
+            <div class="location-heading-row">
+              <svg class="pin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <h2 id="city-name" class="city-name">--</h2>
+              <span id="country-badge" class="country-badge" hidden>--</span>
+            </div>
+            <p id="location-sub" class="location-sub">--</p>
+          </div>
+
+          <div class="datetime-box">
+            <div class="live-pill">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span id="provider-badge">Live API</span>
+            </div>
+            <p id="local-time" class="local-time">--:--</p>
+            <p id="local-date" class="local-date">--</p>
+          </div>
+        </div>
+
+        <div class="hero-body">
+          <div class="temp-cluster">
+            <div class="temp-display">
+              <span id="current-temp" class="temp-number">--</span>
+              <span class="temp-unit">°C</span>
+            </div>
+            <div class="condition-details">
+              <p id="condition-label" class="condition-label">--</p>
+              <p id="condition-desc" class="condition-desc">--</p>
+              <div class="hero-pills">
+                <span class="info-pill">
+                  Feels like <strong id="feels-like">--°C</strong>
+                </span>
+                <span class="info-pill">
+                  Low <strong id="hero-min-temp">--°C</strong> / High <strong id="hero-max-temp">--°C</strong>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-illustration" id="hero-weather-icon" aria-hidden="true">
+            <!-- Dynamically injected weather SVG -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Atmospheric Metrics Cards -->
+      <section class="metrics-grid" aria-label="Detailed weather metrics">
+        <article class="metric-card glass-card">
+          <div class="metric-header">
+            <span class="metric-icon humidity-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+              </svg>
+            </span>
+            <h3 class="metric-title">Humidity</h3>
+          </div>
+          <p class="metric-value"><span id="humidity-value">--</span><span class="metric-unit">%</span></p>
+          <div class="progress-track" aria-hidden="true">
+            <div id="humidity-bar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <p id="humidity-status" class="metric-caption">--</p>
+        </article>
+
+        <article class="metric-card glass-card">
+          <div class="metric-header">
+            <span class="metric-icon wind-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+              </svg>
+            </span>
+            <h3 class="metric-title">Wind Speed</h3>
+          </div>
+          <p class="metric-value"><span id="wind-value">--</span><span class="metric-unit">km/h</span></p>
+          <p id="wind-status" class="metric-caption">--</p>
+        </article>
+
+        <article class="metric-card glass-card">
+          <div class="metric-header">
+            <span class="metric-icon temp-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+              </svg>
+            </span>
+            <h3 class="metric-title">Min / Max Temp</h3>
+          </div>
+          <div class="minmax-row">
+            <div class="minmax-item">
+              <span class="minmax-label">Min</span>
+              <span id="min-temp-value" class="minmax-num">--°C</span>
+            </div>
+            <div class="minmax-divider" aria-hidden="true"></div>
+            <div class="minmax-item">
+              <span class="minmax-label">Max</span>
+              <span id="max-temp-value" class="minmax-num">--°C</span>
+            </div>
+          </div>
+          <p class="metric-caption">Today's temperature range</p>
+        </article>
+
+        <article class="metric-card glass-card">
+          <div class="metric-header">
+            <span class="metric-icon pressure-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 14l4-4"></path>
+                <path d="M3.34 19a10 10 0 1 1 17.32 0"></path>
+              </svg>
+            </span>
+            <h3 class="metric-title">Pressure &amp; Visibility</h3>
+          </div>
+          <p class="metric-value"><span id="pressure-value">--</span><span class="metric-unit">hPa</span></p>
+          <p class="metric-caption">Visibility: <strong id="visibility-value">--</strong></p>
+        </article>
+      </section>
+
+      <!-- 5-Day Weather Forecast -->
+      <section class="forecast-section glass-card" aria-label="5-day weather forecast">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">5-Day Forecast</h2>
+            <p class="section-subtitle">Upcoming daily conditions &amp; temperature range</p>
+          </div>
+          <button type="button" id="refresh-btn" class="btn-refresh" title="Refresh live weather" aria-label="Refresh live weather">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+
+        <div id="forecast-grid" class="forecast-grid">
+          <!-- Dynamically populated 5-day forecast cards -->
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>SkyPulse Live Weather Dashboard • Real-time data fetched dynamically via Weather API</p>
+    </footer>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

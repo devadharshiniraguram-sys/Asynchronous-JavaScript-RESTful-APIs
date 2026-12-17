@@ -1,0 +1,8 @@
+# Environment variables
+.env
+.env.local
+
+# Dependencies and OS files
+node_modules/
+.DS_Store
+Thumbs.db

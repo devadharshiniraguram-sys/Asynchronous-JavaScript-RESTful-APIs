@@ -1,0 +1,21 @@
+{
+  "name": "live-weather-dashboard",
+  "version": "1.0.0",
+  "description": "Modern, responsive Live Weather Dashboard built with semantic HTML5, CSS3 glassmorphism, vanilla JavaScript, and a zero-dependency Node.js API proxy.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "weather",
+    "dashboard",
+    "glassmorphism",
+    "openweathermap",
+    "open-meteo",
+    "vanilla-js"
+  ],
+  "license": "MIT"
+}
